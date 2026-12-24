@@ -3,6 +3,8 @@
 
 module AesonQuickCheck where
 
+-- Aeson provides its own Arbitrary Value instance starting in 2.0.3.
+#if !MIN_VERSION_aeson(2,0,3)
 import Data.Aeson
 import Test.QuickCheck
 import           Data.Text (Text)
@@ -22,7 +24,6 @@ instance Arbitrary Text where
     arbitrary = fmap T.pack $ arbitrary
     shrink txt = fmap T.pack $ shrink $ T.unpack txt
 
-#if !MIN_VERSION_aeson(2, 0, 3)
 arbitraryArray :: (Arbitrary a) => Gen [a]
 arbitraryArray = sized $ \s -> do
     (Positive len) <- arbitrary
@@ -54,7 +55,6 @@ instance Arbitrary Value where
         Number _ -> []
         Bool _   -> []
         Null     -> []
-#endif
 
 instance Arbitrary Scientific where
     arbitrary = do
@@ -67,3 +67,4 @@ instance Arbitrary Scientific where
 instance Arbitrary a => Arbitrary (V.Vector a) where
     arbitrary = V.fromList <$> arbitrary
     shrink = fmap V.fromList . shrink . V.toList
+#endif
